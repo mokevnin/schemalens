@@ -1,0 +1,2 @@
+CREATE TABLE users (id BIGINT NOT NULL PRIMARY KEY);
+CREATE TABLE audit_log (line TEXT);

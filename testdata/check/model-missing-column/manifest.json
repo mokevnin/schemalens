@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "tables": [
+    {
+      "name": "users",
+      "source": {
+        "file": "ent/schema/user.go",
+        "line": 12
+      },
+      "primary_key": [
+        "id"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "required": true
+        },
+        {
+          "name": "app_origin",
+          "source": {
+            "file": "ent/schema/user.go",
+            "line": 18
+          }
+        },
+        {
+          "name": "link_origin"
+        }
+      ]
+    }
+  ]
+}

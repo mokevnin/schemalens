@@ -1,3 +1,13 @@
 {
-  "findings": []
+  "findings": [
+    {
+      "rule": "missing-table",
+      "object": {
+        "schema": "billing",
+        "table": "users"
+      },
+      "message": "the model maps to table \"users\", but the database has no such table",
+      "fix": "Create table \"users\": regenerate the migration from the model and apply it. If a migration removed the table on purpose, remove the model first, and drop the table once no running release maps to it."
+    }
+  ]
 }

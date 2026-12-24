@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "rule": "missing-column",
+      "object": {
+        "schema": "schemalens",
+        "table": "users",
+        "column": "email"
+      },
+      "message": "the model has column \"email\" in table \"users\", but the table has no such column",
+      "fix": "Add column \"email\" to table \"users\": regenerate the migration from the model and apply it. If a migration removed the column on purpose, remove the field from the model first, and drop the column once no running release uses it.",
+      "source": {
+        "file": "ent/schema/user.go",
+        "line": 12
+      }
+    }
+  ]
+}

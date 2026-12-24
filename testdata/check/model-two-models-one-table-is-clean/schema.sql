@@ -1,0 +1,5 @@
+CREATE TABLE users (
+  id BIGINT NOT NULL PRIMARY KEY,
+  email VARCHAR(100) NOT NULL,
+  password_hash VARCHAR(100) NOT NULL
+);

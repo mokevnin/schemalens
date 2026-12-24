@@ -23,6 +23,15 @@ func (User) Fields() []ent.Field {
 			Unique(),
 		field.Int("age").
 			Optional(),
+		// ent neither reads nor writes it, so the manifest leaves it out.
+		field.String("nickname").
+			Optional().
+			Unique().
+			Deprecated("shown nowhere since the profile page has the name"),
+		// Deprecated too, but a create still writes its default.
+		field.String("locale").
+			Default("en").
+			Deprecated("read from the browser"),
 	}
 }
 

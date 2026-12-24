@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -38,14 +39,37 @@ func loadManifest(schemaPath string) (*manifest, error) {
 
 	colPos := columnPositions(g, src)
 	joins := joinTables(g)
+	unused := unusedColumns(g)
 	m := &manifest{Version: ManifestVersion, Tables: []table{}}
 	for _, t := range tables {
-		m.Tables = append(m.Tables, mapTable(t, colPos[t.Name], src, joins[t.Name]))
+		m.Tables = append(m.Tables, mapTable(t, colPos[t.Name], src, joins[t.Name], unused[t.Name]))
 	}
 	return m, nil
 }
 
-func mapTable(t *schema.Table, pos map[string]*position, src *sourceIndex, isJoin bool) table {
+// unusedColumns maps table -> the columns the generated client leaves out of
+// every query unless the application names them: the fields marked Deprecated
+// that ent does not fill by itself. ent selects no deprecated field by default,
+// but a create still writes one that has a default or is required, so such a
+// field stays in the manifest: dropping its column breaks the client. A foreign
+// key column stays too, because eager loading reads it.
+func unusedColumns(g *gen.Graph) map[string]map[string]bool {
+	out := map[string]map[string]bool{}
+	for _, n := range g.Nodes {
+		for _, f := range n.Fields {
+			if !f.IsDeprecated() || f.IsEdgeField() || !f.Optional || f.Default || f.UpdateDefault {
+				continue
+			}
+			if out[n.Table()] == nil {
+				out[n.Table()] = map[string]bool{}
+			}
+			out[n.Table()][f.StorageKey()] = true
+		}
+	}
+	return out
+}
+
+func mapTable(t *schema.Table, pos map[string]*position, src *sourceIndex, isJoin bool, unused map[string]bool) table {
 	out := table{
 		Schema:  t.Schema,
 		Name:    t.Name,
@@ -53,6 +77,9 @@ func mapTable(t *schema.Table, pos map[string]*position, src *sourceIndex, isJoi
 		Columns: []column{},
 	}
 	for _, c := range t.Columns {
+		if unused[c.Name] {
+			continue
+		}
 		col := column{Name: c.Name, Required: !c.Nullable, Unique: c.Unique, Enum: c.Enums, Source: pos[c.Name]}
 		if c.Type == field.TypeString && c.Size > 0 && c.Size < math.MaxInt32 { // field.Text carries MaxInt32 as "no limit"
 			col.MaxLen = int(c.Size)
@@ -62,7 +89,8 @@ func mapTable(t *schema.Table, pos map[string]*position, src *sourceIndex, isJoi
 	for _, idx := range t.Indexes {
 		// A partial unique index (entsql.IndexWhere) promises uniqueness only among the rows its
 		// predicate selects, so it is not the unconditional claim the manifest's `uniques` makes.
-		if idx.Unique && (idx.Annotation == nil || idx.Annotation.Where == "") {
+		if idx.Unique && (idx.Annotation == nil || idx.Annotation.Where == "") &&
+			!slices.ContainsFunc(idx.Columns, func(c *schema.Column) bool { return unused[c.Name] }) {
 			out.Uniques = append(out.Uniques, unique{Columns: columnNames(idx.Columns)})
 		}
 	}

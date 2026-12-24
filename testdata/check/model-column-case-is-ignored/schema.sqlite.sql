@@ -1,0 +1,4 @@
+CREATE TABLE users (
+  id BIGINT NOT NULL PRIMARY KEY,
+  displayName VARCHAR(100) NOT NULL
+);

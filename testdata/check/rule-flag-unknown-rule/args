@@ -1,0 +1,1 @@
+--manifest {case}/manifest.json --rule no-such-rule

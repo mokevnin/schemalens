@@ -1,0 +1,2 @@
+CREATE TABLE users (id BIGINT NOT NULL PRIMARY KEY);
+CREATE VIEW active_users AS SELECT id FROM users;

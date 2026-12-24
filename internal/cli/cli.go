@@ -53,6 +53,8 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 	adapterName := fs.String("adapter", "", "run schemalens-adapter-<name> from PATH and use the manifest it prints")
 	var adapterArgs stringList
 	fs.Var(&adapterArgs, "adapter-arg", "argument passed to the adapter (repeatable)")
+	var only stringList
+	fs.Var(&only, "rule", "run only this rule, whatever the configuration enables (repeatable)")
 	if err := fs.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return ExitOK
@@ -93,7 +95,7 @@ func runCheck(args []string, stdout, stderr io.Writer) int {
 		return code
 	}
 
-	rep, err := schemalens.Check(context.Background(), schemalens.Options{DSN: *dsn, Model: model, Config: cfg})
+	rep, err := schemalens.Check(context.Background(), schemalens.Options{DSN: *dsn, Model: model, Config: cfg, Rules: only})
 	if err != nil {
 		_, _ = fmt.Fprintf(stderr, "schemalens check: %v\n", err)
 		return ExitUsage

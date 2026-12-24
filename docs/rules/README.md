@@ -8,6 +8,8 @@
 | [enum-not-enforced](enum-not-enforced.md) | mysql, postgres, sqlite | on |
 | [fk-without-index](fk-without-index.md) | postgres, sqlite | on |
 | [max-length-not-enforced](max-length-not-enforced.md) | mysql, postgres, sqlite | on |
+| [missing-column](missing-column.md) | mysql, postgres, sqlite | on |
+| [missing-table](missing-table.md) | mysql, postgres, sqlite | on |
 | [narrow-key](narrow-key.md) | mysql, postgres | on |
 | [nullable-boolean](nullable-boolean.md) | mysql, postgres, sqlite | on |
 | [plain-tables](plain-tables.md) | mysql, postgres, sqlite | off |
@@ -22,3 +24,4 @@
 | [required-field-nullable-column](required-field-nullable-column.md) | mysql, postgres, sqlite | on |
 | [table-without-primary-key](table-without-primary-key.md) | mysql, postgres, sqlite | on |
 | [unique-field-without-unique-index](unique-field-without-unique-index.md) | mysql, postgres, sqlite | on |
+| [unmapped-required-column](unmapped-required-column.md) | mysql, postgres, sqlite | on |

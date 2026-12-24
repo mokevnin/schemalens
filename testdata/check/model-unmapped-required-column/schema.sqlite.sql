@@ -1,0 +1,8 @@
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  callback_key VARCHAR(100) NOT NULL,
+  nickname VARCHAR(100),
+  locale VARCHAR(10) NOT NULL DEFAULT 'en',
+  name_length INTEGER GENERATED ALWAYS AS (length(name)) STORED NOT NULL
+);

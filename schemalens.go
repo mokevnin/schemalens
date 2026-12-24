@@ -49,6 +49,11 @@ type Options struct {
 	// Config tunes rules and exclusions. Optional: nil means the zero Config.
 	// Check never reads schemalens.yml by itself; use LoadConfig.
 	Config *Config
+	// Rules limits the run to these rule IDs. Optional: empty means every rule
+	// that Config enables. A named rule runs even if Config disables it, with the
+	// options Config gives it, and the exclusions of the other rules are ignored
+	// instead of reported as unmatched.
+	Rules []string
 }
 
 // Report is the result of Check.
@@ -94,6 +99,11 @@ func Check(ctx context.Context, opts Options) (*Report, error) {
 	cfg, err := opts.Config.internal()
 	if err != nil {
 		return nil, err
+	}
+	if len(opts.Rules) > 0 {
+		if cfg, err = cfg.Only(opts.Rules); err != nil {
+			return nil, err
+		}
 	}
 	res, err := inspect.Inspect(ctx, opts.DSN)
 	if err != nil {
