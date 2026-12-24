@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "rule": "unmapped-required-column",
+      "object": {
+        "schema": "schemalens",
+        "table": "users",
+        "column": "callback_key"
+      },
+      "message": "column \"callback_key\" of table \"users\" is NOT NULL and has no default, but the model does not have it, so an INSERT from the model fails",
+      "fix": "Add a field for column \"callback_key\" to the model of table \"users\". If the model is older than the column, give the column a default or make it nullable until no running release lacks it.",
+      "source": {
+        "file": "ent/schema/user.go",
+        "line": 12
+      }
+    }
+  ]
+}

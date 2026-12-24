@@ -25,6 +25,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
@@ -135,6 +136,35 @@ func (c *Config) Enabled(ruleID string) bool {
 		return *rc.Enabled
 	}
 	return !r.DefaultOff
+}
+
+// Only returns the configuration limited to the named rules: they run, every
+// other rule does not, and the exclusions of the others are dropped, since they
+// could only be reported as stale. Naming a rule that owns violations with ids
+// of their own (rules.Rule.Parent) names all of them.
+func (c *Config) Only(ids []string) (*Config, error) {
+	on := map[string]bool{}
+	for _, id := range ids {
+		r, ok := rules.Lookup(id)
+		if !ok {
+			return nil, fmt.Errorf("unknown rule %q", id)
+		}
+		on[id] = true
+		if r.Parent != "" {
+			on[r.Parent] = true // it reports nothing itself, and its violations run only with it
+		}
+	}
+	out := &Config{Rules: map[string]RuleConfig{}}
+	for _, r := range rules.All() {
+		enabled := on[r.ID] || (r.Parent != "" && slices.Contains(ids, r.Parent))
+		out.Rules[r.ID] = RuleConfig{Enabled: &enabled, Options: c.Rules[r.ID].Options}
+	}
+	for _, e := range c.Exclusions {
+		if *out.Rules[e.Rule].Enabled {
+			out.Exclusions = append(out.Exclusions, e)
+		}
+	}
+	return out, nil
 }
 
 // Options returns the rule-specific options of a rule, or nil.

@@ -12,6 +12,9 @@
           "name": "email",
           "required": true
         }
+      ],
+      "primary_key": [
+        "id"
       ]
     }
   ]

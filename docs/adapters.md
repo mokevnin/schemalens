@@ -85,6 +85,17 @@ declared outside the project, like `gorm.Model`, take the position of the embedd
 adapter module requires a tagged version of it (`adapters/staticmodel/vX.Y.Z`); inside the repository
 `go.work` resolves it to the local copy.
 
+### ent (`adapters/ent`)
+
+```
+schemalens check --dsn ... --adapter ent [--adapter-arg ./ent/schema]
+```
+
+Tables and columns come from ent's own graph. A field marked `Deprecated` is left out of the manifest
+when the generated client never names its column by itself: the field is `Optional` and has no
+`Default` or `UpdateDefault`. ent does not select a deprecated field, but a create still writes one
+that is required or has a default, so that one stays. So does the foreign key column of an edge.
+
 ### gorm (`adapters/gorm`)
 
 ```

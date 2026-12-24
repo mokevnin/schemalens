@@ -116,7 +116,7 @@ func TestManifestModelRule(t *testing.T) {
 
 func TestParsedModelEqualsRawManifest(t *testing.T) {
 	dsn := sqliteDSN(t, `CREATE TABLE users (id BIGINT NOT NULL PRIMARY KEY, email TEXT)`)
-	raw := []byte(`{"version":1,"tables":[{"name":"users","columns":[{"name":"email","required":true}]}]}`)
+	raw := []byte(`{"version":1,"tables":[{"name":"users","primary_key":["id"],"columns":[{"name":"email","required":true}]}]}`)
 	model, err := schemalens.ParseManifest(raw)
 	if err != nil {
 		t.Fatal(err)
@@ -128,6 +128,26 @@ func TestParsedModelEqualsRawManifest(t *testing.T) {
 	_, err = schemalens.Check(context.Background(), schemalens.Options{DSN: dsn, Model: model, Manifest: raw})
 	if err == nil {
 		t.Fatal("Model and Manifest together must be an error")
+	}
+}
+
+func TestRulesLimitsTheRunAndUnknownRuleIsAnError(t *testing.T) {
+	dsn := sqliteDSN(t, `CREATE TABLE users (id BIGINT NOT NULL PRIMARY KEY); CREATE TABLE audit_log (line TEXT)`)
+	opts := schemalens.Options{
+		DSN:      dsn,
+		Manifest: []byte(`{"version":1,"tables":[{"name":"users","primary_key":["id"],"columns":[{"name":"email"}]}]}`),
+		Rules:    []string{"missing-column"},
+	}
+	rep, err := schemalens.Check(context.Background(), opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rep.Findings) != 1 || rep.Findings[0].Rule != "missing-column" {
+		t.Fatalf("findings = %+v, want missing-column alone", rep.Findings)
+	}
+	opts.Rules = []string{"no-such-rule"}
+	if _, err := schemalens.Check(context.Background(), opts); err == nil {
+		t.Fatal("an unknown rule must be an error")
 	}
 }
 

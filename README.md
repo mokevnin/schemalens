@@ -62,6 +62,26 @@ supplied it, the model source position (`at:`). A stale exclusion is listed befo
 Output is JSON by default, for agents and scripts. `--format text` (above) is for people reading a
 terminal, and `--format sarif` prints SARIF 2.1.0 for code scanning.
 
+`--rule <id>` (repeatable) runs only the named rules, whatever the configuration enables.
+
+### Does a migration break the release that is running?
+
+During a rolling deployment, and after a rollback of the application, the previous release works on
+the new schema. Three rules find what breaks it: `missing-table`, `missing-column` and
+`unmapped-required-column` (a new NOT NULL column without a default, which the old code never fills).
+In CI, check the **model of the last release** against a database with the **new migrations**:
+
+```sh
+git worktree add --detach /tmp/last-release "$(git describe --tags --abbrev=0 origin/main)"
+# migrate the database behind $DSN with the migrations of this branch, then:
+cd /tmp/last-release && schemalens check --dsn "$DSN" --adapter ent \
+  --rule missing-table --rule missing-column --rule unmapped-required-column
+```
+
+So a column is removed in two releases: the first stops using it, the second drops it. With ent, the
+first marks the field `Optional().Deprecated()` and removes its default, which keeps the column in the
+schema and out of the queries.
+
 ## Use as a library
 
 The core is a Go package too: `go get github.com/mokevnin/schemalens`. The CLI is a thin layer over

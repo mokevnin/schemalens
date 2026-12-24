@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "tables": [
+    {
+      "name": "users",
+      "source": {
+        "file": "ent/schema/user.go",
+        "line": 12
+      },
+      "primary_key": [
+        "id"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "active_users",
+      "columns": [
+        {
+          "name": "id"
+        }
+      ]
+    }
+  ]
+}

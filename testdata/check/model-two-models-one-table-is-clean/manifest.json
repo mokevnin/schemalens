@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "tables": [
+    {
+      "name": "users",
+      "source": {
+        "file": "ent/schema/user.go",
+        "line": 12
+      },
+      "primary_key": [
+        "id"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "required": true
+        },
+        {
+          "name": "email",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "source": {
+        "file": "ent/schema/user.go",
+        "line": 12
+      },
+      "primary_key": [
+        "id"
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "required": true
+        },
+        {
+          "name": "password_hash",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

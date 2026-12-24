@@ -193,6 +193,14 @@
             "file": "testdata/sample/ent/schema/user.go",
             "line": 24
           }
+        },
+        {
+          "name": "locale",
+          "required": true,
+          "source": {
+            "file": "testdata/sample/ent/schema/user.go",
+            "line": 32
+          }
         }
       ],
       "primary_key": [

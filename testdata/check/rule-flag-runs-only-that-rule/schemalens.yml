@@ -1,0 +1,7 @@
+rules:
+  missing-column:
+    enabled: false
+exclusions:
+  - rule: table-without-primary-key
+    object: main.never_there
+    reason: stale, but its rule does not run

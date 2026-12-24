@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"testing"
 
 	"entgo.io/ent/dialect"
@@ -211,4 +212,28 @@ func TestUniqueFieldWithoutUniqueIndexNamesEntField(t *testing.T) {
 		t.Fatalf("exit code = %d, want 1:\n%s", code, stdout)
 	}
 	onlyFinding(t, stdout, "unique-field-without-unique-index", "posts", "slug", "testdata/sample/ent/schema/post.go", 15)
+}
+
+func dropColumn(table, column string) func([]*schema.Table) {
+	return func(tables []*schema.Table) {
+		for _, tb := range tables {
+			if tb.Name == table {
+				tb.Columns = slices.DeleteFunc(tb.Columns, func(c *schema.Column) bool { return c.Name == column })
+			}
+		}
+	}
+}
+
+// The schema of a release that is still running must survive the drop of a
+// column its client never names, and must not survive the drop of one it does,
+// even when both fields are deprecated.
+func TestDroppingADeprecatedColumnIsReportedOnlyWhenEntStillWritesIt(t *testing.T) {
+	if stdout, code := check(t, migrate(t, dropColumn("users", "nickname")), sqliteBlindRules...); code != 0 {
+		t.Errorf("unused column: exit code = %d, want 0:\n%s", code, stdout)
+	}
+	stdout, code := check(t, migrate(t, dropColumn("users", "locale")), sqliteBlindRules...)
+	if code != 1 {
+		t.Fatalf("column with a default: exit code = %d, want 1:\n%s", code, stdout)
+	}
+	onlyFinding(t, stdout, "missing-column", "users", "locale", "testdata/sample/ent/schema/user.go", 32)
 }
