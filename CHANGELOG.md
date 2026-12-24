@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.8](https://github.com/mokevnin/schemalens/compare/v0.1.7...v0.1.8) (2026-12-24)
+
+
+### Features
+
+* find what a model needs and the database lacks ([#38](https://github.com/mokevnin/schemalens/issues/38)) ([dd0cb17](https://github.com/mokevnin/schemalens/commit/dd0cb17c593cbcf005c716483a262cd99135c01c)), closes [#37](https://github.com/mokevnin/schemalens/issues/37)
+
 ## [0.1.7](https://github.com/mokevnin/schemalens/compare/v0.1.6...v0.1.7) (2026-11-11)
 
 
